@@ -5,6 +5,7 @@ import { ContractService } from '../stellar/contract.service';
 import { IpfsService } from '../projects/ipfs.service';
 import { StellarService } from '../stellar/stellar.service';
 import { NonceService } from '../common/services/nonce.service';
+import { RedisService } from '../common/services/redis.service';
 import { ReportStatus } from './interfaces/oracle.interface';
 
 describe('OracleService', () => {
@@ -17,10 +18,12 @@ describe('OracleService', () => {
         { provide: ContractService, useValue: {} },
         { provide: IpfsService, useValue: {} },
         { provide: StellarService, useValue: {} },
+        { provide: RedisService, useValue: { get: jest.fn(), set: jest.fn() } },
         {
           provide: NonceService,
           useValue: { next: jest.fn().mockResolvedValue(0) },
         },
+        { provide: SigningKeyProvider, useValue: {} },
       ],
     }).compile();
 
