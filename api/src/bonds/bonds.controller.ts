@@ -1,5 +1,5 @@
 import {
-  Controller, Get, Post, Body, Param, Query,
+  Controller, Get, Post, Body, Param, Query, Req,
   HttpCode, HttpStatus, UseGuards, ParseIntPipe,
 } from '@nestjs/common';
 import { BondsService } from './bonds.service';
@@ -28,6 +28,7 @@ export class BondsController {
   constructor(private readonly bondsService: BondsService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: CreateBondDto): Promise<BondResponse> {
     return this.bondsService.create(dto);
@@ -51,11 +52,14 @@ export class BondsController {
   }
 
   @Post(':id/subscribe')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async subscribe(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: SubscribeDto,
+    @Req() req: any,
   ): Promise<SubscriptionResponse> {
+    dto.investorAddress = req.user.walletAddress;
     return this.bondsService.subscribe(id, dto);
   }
 
@@ -67,6 +71,7 @@ export class BondsController {
   }
 
   @Post(':id/coupon')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @HttpCode(HttpStatus.OK)
   async distributeCoupon(
     @Param('id', ParseIntPipe) id: number,
@@ -76,11 +81,14 @@ export class BondsController {
   }
 
   @Post(':id/claim')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async claimCredits(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ClaimCreditsDto,
+    @Req() req: any,
   ): Promise<ClaimCreditsResponse> {
+    dto.investorAddress = req.user.walletAddress;
     return this.bondsService.claimCredits(id, dto);
   }
 
@@ -101,15 +109,19 @@ export class BondsController {
   }
 
   @Post(':id/transfer')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async transfer(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: TransferBondDto,
+    @Req() req: any,
   ): Promise<TransferResponse> {
+    dto.fromAddress = req.user.walletAddress;
     return this.bondsService.transfer(id, dto);
   }
 
   @Post(':id/mature')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @HttpCode(HttpStatus.OK)
   async mature(
     @Param('id', ParseIntPipe) id: number,
