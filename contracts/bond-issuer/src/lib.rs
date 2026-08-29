@@ -61,27 +61,6 @@ impl BondIssuer {
         env.storage().instance().set(&DataKey::Admin, &admin);
     }
 
-    pub fn set_admin(
-        env: Env,
-        current_admin: Address,
-        new_admin: Address,
-    ) -> Result<(), BondError> {
-        current_admin.require_auth();
-        require_admin(&env, &current_admin)?;
-        env.storage().instance().set(&DataKey::Admin, &new_admin);
-        env.events().publish(
-            (Symbol::new(&env, "admin_changed"),),
-            (current_admin, new_admin),
-        );
-        Ok(())
-    }
-
-    pub fn get_admin(env: Env) -> Result<Address, BondError> {
-        env.storage()
-            .instance()
-            .get(&DataKey::Admin)
-            .ok_or(BondError::NotInitialized)
-    }
 
     pub fn issue_bond(
         env: Env,
@@ -590,21 +569,6 @@ mod test {
         );
     }
 
-    #[test]
-    fn test_admin_rotation_gates_admin_functions() {
-        let (env, client, admin, _user) = setup();
-        let new_admin = Address::generate(&env);
-        let config = make_config(&env);
-
-        client.set_admin(&admin, &new_admin);
-        assert_eq!(client.get_admin(), new_admin);
-
-        assert_eq!(
-            client.try_issue_bond(&admin, &config, &0),
-            Err(Ok(BondError::Unauthorized))
-        );
-        assert_eq!(client.issue_bond(&new_admin, &config, &0), 1);
-    }
 
     #[test]
     fn test_subscribe_partial() {
