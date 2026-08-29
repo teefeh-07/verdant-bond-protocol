@@ -257,10 +257,10 @@ export class MarketplaceListComponent implements OnInit {
     });
     const result: Record<number, { best: number; average: number }> = {};
     grouped.forEach((list, bondId) => {
-      const prices = list.map(o => o.pricePerToken);
+      const numericPrices = list.map(o => Number(o.pricePerToken));
       result[bondId] = {
-        best: Math.min(...prices),
-        average: prices.reduce((a, b) => a + b, 0) / prices.length,
+        best: Math.min(...numericPrices),
+        average: numericPrices.reduce((a, b) => a + b, 0) / numericPrices.length,
       };
     });
     return result;
@@ -347,7 +347,7 @@ export class MarketplaceListComponent implements OnInit {
     if (!this.buyAmount || this.buyAmount < 1 || !this.buyMaxPrice || this.buyMaxPrice <= 0) return null;
 
     const asset = order.quoteAsset;
-    const required = this.buyAmount * order.pricePerToken;
+    const required = this.buyAmount * Number(order.pricePerToken);
     const available = this.balances()[asset] ?? 0;
     return {
       required,

@@ -430,7 +430,7 @@ export class BondDetailComponent implements OnInit, OnDestroy {
     this.apiService.claimCredits(b.id).subscribe({
       next: (res) => {
         this.claimSuccess.set(true);
-        this.claimCredits.set(res.credits);
+        this.claimCredits.set(Number(res.credits));
         this.claimTx.set(res.transactionHash);
         this.claimSubmitting.set(false);
       },
@@ -480,7 +480,7 @@ export class BondDetailComponent implements OnInit, OnDestroy {
     this.apiService.sweepUndistributed(b.id).subscribe({
       next: (res) => {
         this.sweepSuccess.set(true);
-        this.sweepSwept.set(res.swept);
+        this.sweepSwept.set(Number(res.swept));
         this.sweepTx.set(res.transactionHash);
         this.sweepSubmitting.set(false);
         this.undistributed.set(0);

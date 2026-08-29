@@ -62,6 +62,11 @@ impl BondIssuer {
     }
 
 
+fn set_nonce(env: &Env, addr: &Address, nonce: u64) {
+    env.storage()
+        .persistent()
+        .set(&DataKey::Nonce(addr.clone()), &nonce);
+}
     pub fn issue_bond(
         env: Env,
         caller: Address,
@@ -451,7 +456,7 @@ impl BondIssuer {
     ) -> Result<(), BondError> {
         current_admin.require_auth();
 
-        let expected_nonce = get_nonce(&env, &current_admin);
+        let expected_nonce = Self::get_nonce(env.clone(), current_admin.clone());
         if nonce != expected_nonce {
             return Err(BondError::InvalidNonce);
         }
