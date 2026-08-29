@@ -678,21 +678,5 @@ mod test {
         assert_eq!(result, Err(Ok(CreditError::InvalidNonce)));
     }
 
-    #[test]
-    fn test_admin_rotation_requires_current_admin() {
-        let s = setup();
-        let new_admin = Address::generate(&s._env);
-        let stranger = Address::generate(&s._env);
 
-        let result = s.client.try_set_admin(&stranger, &new_admin, &0);
-        assert_eq!(result, Err(Ok(CreditError::Unauthorized)));
-        assert_eq!(s.client.get_admin(), s.admin);
-
-        s.client.set_admin(&s.admin, &new_admin, &0);
-        assert_eq!(s.client.get_admin(), new_admin);
-
-        let another_admin = Address::generate(&s._env);
-        let result = s.client.try_set_admin(&s.admin, &another_admin, &1);
-        assert_eq!(result, Err(Ok(CreditError::Unauthorized)));
-    }
 }

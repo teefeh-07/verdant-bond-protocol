@@ -1,20 +1,23 @@
 import {
-  Controller, Get, Post, Body, Param, Query,
-  HttpCode, HttpStatus, ParseIntPipe,
+  Controller, Get, Post, Body, Param, Query, Req,
+  HttpCode, HttpStatus, ParseIntPipe, UseGuards,
 } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { PaginationDto } from '../common/dto/pagination.dto';
 import { ProjectResponse } from './interfaces/project.interface';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { AdminGuard } from '../common/guards/admin.guard';
 
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
-  async register(@Body() dto: CreateProjectDto): Promise<ProjectResponse> {
-    return this.projectsService.register(dto, '');
+  async register(@Body() dto: CreateProjectDto, @Req() req: any): Promise<ProjectResponse> {
+    return this.projectsService.register(dto, req.user.walletAddress);
   }
 
   @Get()
@@ -30,6 +33,7 @@ export class ProjectsController {
   }
 
   @Post(':id/approve')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @HttpCode(HttpStatus.OK)
   async approve(
     @Param('id', ParseIntPipe) id: number,
@@ -38,6 +42,7 @@ export class ProjectsController {
   }
 
   @Post(':id/reject')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @HttpCode(HttpStatus.OK)
   async reject(
     @Param('id', ParseIntPipe) id: number,
@@ -46,6 +51,7 @@ export class ProjectsController {
   }
 
   @Post(':id/documents')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async uploadDocuments(
     @Param('id', ParseIntPipe) id: number,

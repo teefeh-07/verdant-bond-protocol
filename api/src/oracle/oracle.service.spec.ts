@@ -5,6 +5,8 @@ import { ContractService } from '../stellar/contract.service';
 import { IpfsService } from '../projects/ipfs.service';
 import { StellarService } from '../stellar/stellar.service';
 import { NonceService } from '../common/services/nonce.service';
+import { RedisService } from '../common/services/redis.service';
+import { SigningKeyProvider } from '../common/services/signing-key.provider';
 import { ReportStatus } from './interfaces/oracle.interface';
 
 describe('OracleService', () => {
@@ -17,10 +19,12 @@ describe('OracleService', () => {
         { provide: ContractService, useValue: {} },
         { provide: IpfsService, useValue: {} },
         { provide: StellarService, useValue: {} },
+        { provide: RedisService, useValue: { get: jest.fn(), set: jest.fn() } },
         {
           provide: NonceService,
           useValue: { next: jest.fn().mockResolvedValue(0) },
         },
+        { provide: SigningKeyProvider, useValue: {} },
       ],
     }).compile();
 
@@ -49,11 +53,12 @@ describe('OracleService', () => {
         projectId: 'a1b2'.padEnd(64, '0'),
         periodStart: 1700000000,
         periodEnd: 1700086400,
-        carbonSequestered: 1200,
+        carbonSequestered: '1200',
         methodology: 'VM0003',
         ipfsHash: 'c3d4'.padEnd(64, '0'),
         status: ReportStatus.Verified,
         createdAt: new Date(1700001000 * 1000).toISOString(),
+        verifiedAt: undefined,
       });
     });
 
@@ -108,8 +113,8 @@ describe('OracleService', () => {
 
       expect((service as any).decodeSlashRecord(raw)).toEqual({
         reportId: 7,
-        penalty: 10_000,
-        remainingStake: 90_000,
+        penalty: '10000',
+        remainingStake: '90000',
         timestamp: new Date(1700000000 * 1000).toISOString(),
         activeAfter: true,
       });
@@ -126,8 +131,8 @@ describe('OracleService', () => {
 
       expect((service as any).decodeSlashRecord(raw)).toEqual({
         reportId: 7,
-        penalty: 10_000,
-        remainingStake: 90_000,
+        penalty: '10000',
+        remainingStake: '90000',
         timestamp: new Date(1700000000 * 1000).toISOString(),
         activeAfter: true,
       });
